@@ -1,13 +1,14 @@
 //
 //  BHTdownloadManager.m
-//  BHT
+//  BHTwitter
 //
-//  Created by BandarHelal on 24/12/1441 AH.
+//  Created by BandarHelal.
 //
 
 #import "BHTManager.h"
 #import "SettingsViewController.h"
 #import "BHTBundle/BHTBundle.h"
+#import "ModernSettingsViewController.h"
 
 @implementation BHTManager
 + (bool)isDMVideoCell:(T1InlineMediaView *)view {
@@ -19,15 +20,15 @@
 }
 + (void)cleanCache {
     NSArray <NSURL *> *DocumentFiles = [[NSFileManager defaultManager] contentsOfDirectoryAtURL:[NSURL fileURLWithPath:NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, true).firstObject] includingPropertiesForKeys:@[] options:NSDirectoryEnumerationSkipsHiddenFiles error:nil];
-    
+
     for (NSURL *file in DocumentFiles) {
         if ([file.pathExtension.lowercaseString isEqualToString:@"mp4"]) {
             [[NSFileManager defaultManager] removeItemAtURL:file error:nil];
         }
     }
-    
+
     NSArray <NSURL *> *TempFiles = [[NSFileManager defaultManager] contentsOfDirectoryAtURL:[NSURL fileURLWithPath:NSTemporaryDirectory()] includingPropertiesForKeys:@[] options:NSDirectoryEnumerationSkipsHiddenFiles error:nil];
-    
+
     for (NSURL *file in TempFiles) {
         if ([file.pathExtension.lowercaseString isEqualToString:@"mp4"]) {
             [[NSFileManager defaultManager] removeItemAtURL:file error:nil];
@@ -111,10 +112,10 @@
         NSForegroundColorAttributeName: UIColor.labelColor
     }];
     TFNActiveTextItem *title = [[objc_getClass("TFNActiveTextItem") alloc] initWithTextModel:[[objc_getClass("TFNAttributedTextModel") alloc] initWithAttributedString:AttString] activeRanges:nil];
-    
+
     NSMutableArray *actions = [[NSMutableArray alloc] init];
     [actions addObject:title];
-    
+
     for (StreamInformation *stream in [mediaInformation getStreams]) {
         NSNumber *width = [stream getWidth];
         NSNumber *height = [stream getHeight];
@@ -144,7 +145,7 @@
             [actions addObject:downloadOption];
         }
     }
-    
+
     TFNMenuSheetViewController *alert = [[objc_getClass("TFNMenuSheetViewController") alloc] initWithActionItems:[NSArray arrayWithArray:actions]];
     return alert;
 }
@@ -223,6 +224,9 @@
 + (BOOL)hideTopicsToFollow {
     return [[NSUserDefaults standardUserDefaults] boolForKey:@"hide_topics_to_follow"];
 }
++ (BOOL)hideBlueVerified {
+    return [[NSUserDefaults standardUserDefaults] boolForKey:@"hide_blue_verified"];
+}
 + (BOOL)hideViewCount {
     return [[NSUserDefaults standardUserDefaults] boolForKey:@"hide_view_count"];
 }
@@ -244,6 +248,9 @@
 + (BOOL)stopHidingTabBar {
     return [[NSUserDefaults standardUserDefaults] boolForKey:@"no_tab_bar_hiding"];
 }
++ (BOOL)noTabBarHiding {
+    return [[NSUserDefaults standardUserDefaults] boolForKey:@"no_tab_bar_hiding"];
+}
 + (BOOL)changeBackground {
     return [[NSUserDefaults standardUserDefaults] boolForKey:@"change_msg_background"];
 }
@@ -256,10 +263,87 @@
 + (BOOL)customVoice {
     return [[NSUserDefaults standardUserDefaults] boolForKey:@"custom_voice_upload"];
 }
+
++ (BOOL)RestoreTweetLabels {
+    return [[NSUserDefaults standardUserDefaults] boolForKey:@"restore_tweet_labels"];
+}
+
++ (BOOL)disableMediaTab {
+    return [[NSUserDefaults standardUserDefaults] boolForKey:@"disableMediaTab"];
+}
+
++ (BOOL)disableArticles {
+    return [[NSUserDefaults standardUserDefaults] boolForKey:@"disableArticles"];
+}
+
++ (BOOL)disableHighlights {
+    return [[NSUserDefaults standardUserDefaults] boolForKey:@"disableHighlights"];
+}
+
+// New feature toggles implementation
++ (BOOL)hideGrokAnalyze {
+    return [[NSUserDefaults standardUserDefaults] boolForKey:@"hide_grok_analyze"];
+}
+
++ (BOOL)hideFollowButton {
+    return [[NSUserDefaults standardUserDefaults] boolForKey:@"hide_follow_button"];
+}
+
++ (BOOL)restoreFollowButton {
+    // Also controls hideSubscribeButton functionality
+    return [[NSUserDefaults standardUserDefaults] boolForKey:@"restore_follow_button"];
+}
+
++ (BOOL)squareAvatars {
+    // Simply return the current setting without any side effects
+    // The alert will be handled exclusively by the Settings view controller
+    return [[NSUserDefaults standardUserDefaults] boolForKey:@"square_avatars"];
+}
+
++ (BOOL)restoreVideoTimestamp {
+    return [[NSUserDefaults standardUserDefaults] boolForKey:@"restore_video_timestamp"];
+}
+
++ (BOOL)dmAvatars {
+    return [[NSUserDefaults standardUserDefaults] boolForKey:@"dm_avatars"];
+}
+
++ (BOOL)classicTabBarEnabled {
+    return [[NSUserDefaults standardUserDefaults] boolForKey:@"tab_bar_theming"];
+}
+
++ (BOOL)restoreTabLabels {
+    return [[NSUserDefaults standardUserDefaults] boolForKey:@"restore_tab_labels"];
+}
+
++ (void)clearSourceLabelCache {
+    // Post notification to trigger cache clearing in Tweak.x
+    [[NSNotificationCenter defaultCenter] postNotificationName:@"BHTClearSourceLabelCacheNotification" object:nil];
+}
+
+// Translate functionality
++ (BOOL)enableTranslate {
+    return [[NSUserDefaults standardUserDefaults] boolForKey:@"enable_translate"];
+}
+
++ (NSString *)translateEndpoint {
+    NSString *endpoint = [[NSUserDefaults standardUserDefaults] stringForKey:@"translate_endpoint"];
+    return endpoint ?: @"https://generativelanguage.googleapis.com/v1beta/models";
+}
+
++ (NSString *)translateAPIKey {
+    NSString *apiKey = [[NSUserDefaults standardUserDefaults] stringForKey:@"translate_api_key"];
+    return apiKey;
+}
+
++ (NSString *)translateModel {
+    NSString *model = [[NSUserDefaults standardUserDefaults] stringForKey:@"translate_model"];
+    return model ?: @"gemini-1.5-flash";
+}
+
 + (UIViewController *)BHTSettingsWithAccount:(TFNTwitterAccount *)twAccount {
-    SettingsViewController *pref = [[SettingsViewController alloc] initWithTwitterAccount:twAccount];
-    [pref.navigationItem setTitleView:[objc_getClass("TFNTitleView") titleViewWithTitle:@"BHTwitter" subtitle:twAccount.displayUsername]];
-    return pref;
+    // Always use ModernSettingsViewController now
+    return [[ModernSettingsViewController alloc] initWithAccount:twAccount];
 }
 
 // https://stackoverflow.com/a/45356575/9910699
@@ -277,6 +361,26 @@
     BOOL containsNonDigitsOnly = [string rangeOfCharacterFromSet:digits].location == NSNotFound;
 
     return containsNonDigitsOnly;
+}
+
++ (BOOL)dmComposeBarV2 {
+    return [[NSUserDefaults standardUserDefaults] boolForKey:@"dm_compose_bar_v2_enabled"];
+}
+
++ (BOOL)replySorting {
+    return [[NSUserDefaults standardUserDefaults] boolForKey:@"reply_sorting_enabled"];
+}
+
++ (BOOL)dmVoiceCreation {
+    return [[NSUserDefaults standardUserDefaults] boolForKey:@"dm_voice_creation_enabled"];
+}
+
++ (BOOL)restoreReplyContext {
+    return [[NSUserDefaults standardUserDefaults] boolForKey:@"restore_reply_context"];
+}
+
++ (BOOL)disableXChat {
+    return [[NSUserDefaults standardUserDefaults] boolForKey:@"disable_xchat"];
 }
 
 @end

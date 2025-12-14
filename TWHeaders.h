@@ -1,14 +1,14 @@
 //
 //  TWHeaders.h
-//  BHT
+//  BHTwitter
 //
-//  Created by BandarHelal on 23/12/1441 AH.
+//  Created by BandarHelal
 //
 
 #import <objc/runtime.h>
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
-#import <MobileCoreServices/MobileCoreServices.h>
+#import <CoreServices/CoreServices.h>
 #import <AVKit/AVKit.h>
 #import <Photos/Photos.h>
 #import <SafariServices/SafariServices.h>
@@ -24,6 +24,7 @@
 #import "ffmpeg/FFprobeKit.h"
 #import "ffmpeg/MediaInformationSession.h"
 #import "ffmpeg/MediaInformation.h"
+#import <WebKit/WebKit.h>
 
 
 typedef UIFont *(*BH_BaseImp)(id,SEL,...);
@@ -34,6 +35,7 @@ static NSString *_lastCopiedURL;
 
 @interface T1AppDelegate : UIResponder <UIApplicationDelegate>
 @property(retain, nonatomic) UIWindow *window;
++ (id)launchTransitionProvider;
 @end
 
 
@@ -162,7 +164,13 @@ static NSString *_lastCopiedURL;
 @end
 
 @interface TFNAttributedTextModel : NSObject
+@property(copy, nonatomic) NSAttributedString *attributedString;
 - (instancetype)initWithAttributedString:(NSMutableAttributedString *)arg;
+- (UIView *)_findNotificationView;
+@end
+
+@interface TFNAttributedTextView : UIView
+- (void)setTextModel:(id)model;
 @end
 
 @interface TFNActiveTextItem : NSObject
@@ -206,6 +214,8 @@ static NSString *_lastCopiedURL;
 @end
 
 @interface T1ProfileActionButtonsView : UIView
+@property(nonatomic, retain) UIView *_innerContentView;
+@property(nonatomic, retain) UIView *_outerContentView;
 @end
 
 @interface T1ProfileHeaderView : UIView
@@ -299,7 +309,16 @@ static NSString *_lastCopiedURL;
 
 @interface T1ConversationFocalStatusView : UIView
 @property(nonatomic) __weak id <TTACoreStatusViewEventHandler> eventHandler;
+- (void)layoutSubviews;
+@property(nonatomic, readonly) id viewModel;
+- (void)enumerateSubviewsRecursively:(void (^)(UIView *))block;
 @end
+
+@interface TTACoreStatusViewModel : NSObject
+@property(nonatomic, readonly) id tweet;
+@end
+
+
 
 @interface TFNButtonBarView : UIView
 @property(nonatomic) double trailingViewsSpacing;
@@ -384,6 +403,9 @@ static NSString *_lastCopiedURL;
 @property(readonly, nonatomic) NSDictionary *scribeParameters;
 @property(readonly, nonatomic) _Bool isPromoted;
 @property(readonly, nonatomic) NSString *mediaScribeContentID;
+@property(nonatomic, copy) NSString *fromUserName;
+@property(nonatomic, assign) NSInteger statusID;
+- (id)init;
 @end
 
 @interface TFSTwitterEntityURL : NSObject
@@ -492,6 +514,7 @@ typedef FLEXAlertAction * _Nonnull (^FLEXAlertActionHandler)(void(^handler)(NSAr
 @end
 
 @protocol TAEColorPalette
+- (id)colorPalette;
 - (UIColor *)primaryColorForOption:(NSUInteger)colorOption;
 @end
 
@@ -570,3 +593,126 @@ static UIViewController * _Nonnull topMostController() {
     }
     return topController;
 }
+
+
+@interface TFSTimelineViewController : UIViewController
+@end
+
+@interface UIImageView (TwitterLogo)
+- (id)initWithImage:(UIImage *)image;
+- (void)setImage:(UIImage *)image;
+@end
+
+@interface ONBSignedOutViewController : UIViewController
+@end
+
+@interface T1ConversationFooterTextView : TFNAttributedTextView
+@property(nonatomic, readonly) id viewModel;
+- (void)updateFooterTextView;
+- (void)BHT_appendSourceToFooter:(NSString *)sourceText;
+@end
+
+@interface TFNBarButtonItemButtonV1 : UIView
+@property (nonatomic, strong) UIColor *tintColor;
+@end
+
+// T1ProfileFriendsFollowingViewModel interface for unrounded follower/following counts
+@interface T1ProfileFriendsFollowingViewModel : NSObject
+- (id)_t1_followCountTextWithLabel:(id)arg1 singularLabel:(id)arg2 count:(id)arg3 highlighted:(_Bool)arg4;
+@end
+
+// Forward declaration for TweetSourceHelper to be used in early hooks
+@interface TweetSourceHelper : NSObject
++ (void)fetchSourceForTweetID:(NSString *)tweetID;
++ (void)timeoutFetchForTweetID:(NSTimer *)timer;
++ (void)retryUpdateForTweetID:(NSString *)tweetID;
++ (void)pollForPendingUpdates;
++ (void)handleAppForeground:(NSNotification *)notification;
++ (NSDictionary *)fetchCookies;
++ (void)cacheCookies:(NSDictionary *)cookies;
++ (NSDictionary *)loadCachedCookies;
++ (BOOL)shouldRefreshCookies;
++ (void)handleClearCacheNotification:(NSNotification *)notification;
++ (void)pruneSourceCachesIfNeeded;
++ (void)logDebugInfo:(NSString *)message;
++ (void)initializeCookiesWithRetry;
++ (void)retryFetchCookies;
++ (void)updateFooterTextViewsForTweetID:(NSString *)tweetID;
++ (void)cleanupTimersForBackground;
+@end
+
+// Forward declaration for WKWebView
+@interface WKWebView (BHTwitter)
+@end
+
+// Forward declare TTAStatusBodySelectableContentTextView
+@interface TTAStatusBodySelectableContentTextView : UITextView
+@property(retain, nonatomic) NSAttributedString *originalAttributedText;
+- (void)setAttributedText:(NSAttributedString *)attributedText;
+- (void)BHT_setTranslatedText:(NSAttributedString *)translatedText;
+- (void)BHT_restoreOriginalText;
+- (BOOL)BHT_isShowingTranslatedText;
+@end
+
+// TTAStatusInlineActionButton - minimal interface for titleLabel property
+@interface TTAStatusInlineActionButton : UIView
+@property(readonly, nonatomic) UILabel *titleLabel;
+@end
+
+// Forward declare T1StandardStatusTranslateView
+@interface T1StandardStatusTranslateView : UIView
+@end
+
+// Forward declare TFNComposableViewSet
+@interface TFNComposableViewSet : NSObject
+@property(retain, nonatomic) NSMutableArray *views;
+- (void)_tfn_addView:(id)arg1 toHostViewWithViewAdapter:(id)arg2;
+@end
+
+// Forward declare TFNComposableViewAdapterSet
+@interface TFNComposableViewAdapterSet : NSObject
+@property(readonly, nonatomic) NSDictionary *viewAdaptersByIdentifier;
+- (id)initWithViewAdaptersByIdentifier:(id)arg1;
+@end
+
+// Block type definitions for compatibility
+typedef void (^VoidBlock)(void);
+typedef id (^UnknownBlock)(void);
+
+// Forward declare T1ColorSettings and its private method to satisfy the compiler
+@interface T1ColorSettings : NSObject
++ (void)_t1_applyPrimaryColorOption;
++ (void)_t1_updateOverrideUserInterfaceStyle;
+@end
+
+// Forward declaration for the immersive view controller
+@interface T1ImmersiveFullScreenViewController : UIViewController
+- (void)immersiveViewController:(id)immersiveViewController showHideNavigationButtons:(_Bool)showButtons;
+- (void)playerViewController:(id)playerViewController playerStateDidChange:(NSInteger)state;
+@end
+
+// Now declare the category, after the main interface is known
+@interface T1ImmersiveFullScreenViewController (BHTwitter)
+- (BOOL)BHT_findAndPrepareTimestampLabelForVC:(T1ImmersiveFullScreenViewController *)activePlayerVC;
+@end
+
+// Forward declaration for the BHTwitter accent color function
+extern UIColor *BHTCurrentAccentColor(void);
+
+// UIImage category for TFN vector image methods
+@interface UIImage (TFNAdditions)
++ (id)tfn_vectorImageNamed:(id)arg1 fitsSize:(struct CGSize)arg2 fillColor:(id)arg3;
++ (BOOL)tfn_vectorImageExistsNamed:(id)arg1 fitsSize:(struct CGSize)arg2 size:(out struct CGSize *)arg3;
++ (id)tfn_vectorImageNamed:(id)arg1 highContrastVariantNamed:(id)arg2 fitsSize:(struct CGSize)arg3 fillColor:(id)arg4;
++ (id)tfn_vectorImageNamed:(id)arg1 height:(double)arg2 fillColor:(id)arg3;
++ (void)tfn_vectorImageSetOverrideContainersDirectoryURL:(NSURL *)arg1;
++ (NSURL *)tfn_vectorImageOverrideContainersDirectoryURL;
++ (void)tfn_vectorImageSetSearchDirectoryURLs:(NSArray *)arg1;
++ (NSArray *)tfn_vectorImageSearchDirectoryURLs;
++ (void)tfn_vectorImageSetOverrideContainerName:(NSString *)arg1;
++ (NSString *)tfn_vectorImageOverrideContainerName;
+@end
+
+@interface TFNFlexibleLayoutView : UIView
+@property(nonatomic) CGRect frame;
+@end

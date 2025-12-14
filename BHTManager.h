@@ -46,6 +46,7 @@
 + (BOOL)alwaysOpenSafari;
 + (BOOL)hideWhoToFollow;
 + (BOOL)hideTopicsToFollow;
++ (BOOL)hideBlueVerified;
 + (BOOL)hideViewCount;
 + (BOOL)hidePremiumOffer;
 + (BOOL)hideTrendVideos;
@@ -57,5 +58,35 @@
 + (bool)backgroundImage;
 + (BOOL)hideBookmarkButton;
 + (BOOL)customVoice;
++ (BOOL)RestoreTweetLabels;
++ (BOOL)disableMediaTab;
++ (BOOL)disableArticles;
++ (BOOL)disableHighlights;
+
++ (BOOL)hideGrokAnalyze;
++ (BOOL)hideFollowButton;
++ (BOOL)restoreFollowButton;
++ (BOOL)squareAvatars;
++ (BOOL)restoreVideoTimestamp;
++ (BOOL)dmAvatars;
++ (BOOL)classicTabBarEnabled;
++ (BOOL)restoreTabLabels;
++ (BOOL)noTabBarHiding;
+
+// Translate functionality
++ (BOOL)enableTranslate;
++ (NSString *)translateEndpoint;
++ (NSString *)translateAPIKey;
++ (NSString *)translateModel;
+
++ (BOOL)dmComposeBarV2;
++ (BOOL)replySorting;
++ (BOOL)dmVoiceCreation;
+
++ (void)clearSourceLabelCache;
+
++ (BOOL)restoreReplyContext;
++ (BOOL)disableXChat;
+
 @end
 
